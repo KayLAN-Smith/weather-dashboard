@@ -1,0 +1,18 @@
+[Unit]
+Description=Weather Dashboard Auto-Updater
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/weather-dashboard
+ExecStart=/bin/bash -c '\
+  cd /home/pi/weather-dashboard && \
+  git fetch origin && \
+  LOCAL=$(git rev-parse HEAD) && \
+  REMOTE=$(git rev-parse origin/main) && \
+  if [ "$LOCAL" != "$REMOTE" ]; then \
+    git pull origin main && \
+    sudo systemctl restart weather-dashboard-web; \
+  fi'
